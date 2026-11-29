@@ -1,0 +1,51 @@
+# Runs one admin command sent by the Telegram bot (via the Cloudflare Worker's repository_dispatch),
+# commits docs/data.json, replies in Telegram, then redeploys the page.
+name: Score bot
+on:
+  repository_dispatch:
+    types: [score]
+concurrency:
+  group: score-bot
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.save.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: save
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node scripts/score-command.js || exit 1
+            if [ "$(cat "$RUNNER_TEMP/changed")" != "true" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git add docs/data.json
+            git commit -q -F "$RUNNER_TEMP/commit-msg.txt"
+            if git push -q origin HEAD:main; then echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "push rejected (attempt $attempt), retrying on fresh data"
+          done
+          echo "⚠️ Couldn't save — the data file was busy. Please send it again." > "$RUNNER_TEMP/reply.txt"
+          exit 1
+      - if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: node scripts/telegram-reply.js
+  deploy:
+    needs: apply
+    if: needs.apply.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

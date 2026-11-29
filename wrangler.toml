@@ -1,0 +1,15 @@
+# Cloudflare Worker for the Telegram bot. Deploy with: npx wrangler deploy
+# Secrets (not in this file): npx wrangler secret put TELEGRAM_BOT_TOKEN | TELEGRAM_WEBHOOK_SECRET | GITHUB_TOKEN
+name = "flexi-tennis-bot"
+main = "worker/telegram.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+GITHUB_REPO = "patrickXing-au/flexi-tennis"
+SITE_URL = "https://patrickxing-au.github.io/flexi-tennis/"
+BOT_USERNAME = ""   # the bot's username without @, from BotFather
+ADMIN_CHAT_ID = ""  # the admin group's id (send /chatid in the group while this is empty)
+
+[observability]
+enabled = true

@@ -20,9 +20,51 @@ Open `docs/data.json` → ✏️ Edit → add one line at the end of `"matches"`
 
 The page updates about a minute after the commit. A ❌ on the commit means `data.json` has a problem; the "Check data" run says what.
 
-### Telegram bot (coming next)
+### Telegram bot (admins)
 
-League admins will message a Telegram bot (`/tour East beat Eric W 2-0`) and it will update `data.json` for them. See the plan.
+Members of the private admin group message the bot, and it updates `data.json` for them:
+
+| Message | Does |
+|---|---|
+| `/tour East beat Eric W 2-0` (`正式`) | Record a Tour match (next Tour #, today's date) |
+| `/fast4 Amy beat Bob 4-2` (`快四`) | Record a Fast4 match |
+| also `East 2:0 Eric W`, `East赢了Eric W 2:0`, `… yesterday`, `… 2026-11-28` | |
+| `/undo` (`撤销`) | Remove the last recorded match (within 48h) |
+| `/delete 12` | Remove match #12 |
+| `/addplayer Zoe` | Add a player |
+| `/table` · `/power` · `/recent` | Show standings, power ranking, latest results |
+
+In the group, Chinese keywords need an @mention: `@YourBot 正式 East赢了Eric W 2:0`. In a DM to the bot, a plain result line works.
+Mistakes (unknown or ambiguous names, missing score, duplicates) get an instant ⚠️ and nothing is saved.
+
+How it works: Telegram → Cloudflare Worker (`worker/telegram.js`, checks the sender is in the admin group) →
+GitHub Action (`score-bot.yml`, saves `data.json`, replies in Telegram) → page redeploys (~1 min).
+
+#### One-off setup
+
+1. **Bot:** in Telegram, message @BotFather → `/newbot`. Keep the token private.
+2. **Admin group:** create a private group, add the admins and the bot. In group settings, let only the owner add members.
+3. **GitHub token:** github.com → Settings → Developer settings → Fine-grained tokens → Generate.
+   Repository access: *Only select repositories* → `flexi-tennis`. Permissions: **Contents: Read and write**. Nothing else.
+4. **Repo secret:** this repo → Settings → Secrets and variables → Actions → New secret `TELEGRAM_BOT_TOKEN` = the bot token.
+5. **Worker** (free Cloudflare account):
+   ```bash
+   npx wrangler login
+   npx wrangler secret put TELEGRAM_BOT_TOKEN       # the bot token
+   npx wrangler secret put TELEGRAM_WEBHOOK_SECRET  # any long random string, e.g. from: openssl rand -hex 32
+   npx wrangler secret put GITHUB_TOKEN             # the fine-grained token from step 3
+   npx wrangler deploy                              # prints https://flexi-tennis-bot.<you>.workers.dev
+   ```
+6. **Connect Telegram** (in your own terminal, so the token stays private):
+   ```bash
+   TELEGRAM_BOT_TOKEN=… TELEGRAM_WEBHOOK_SECRET=… node scripts/telegram-setup.js https://flexi-tennis-bot.<you>.workers.dev
+   ```
+7. **Group id:** send `/chatid` in the admin group. Put the id in `wrangler.toml` as `ADMIN_CHAT_ID`, and the bot's
+   username as `BOT_USERNAME`, then `npx wrangler deploy` again.
+8. In @BotFather → `/setjoingroups` → Disable, so the bot can't be added to other groups.
+9. **Test:** `/table` in the group, then `/tour` a test match, check the page, then `/undo`.
+
+Adding or removing an admin = adding them to or removing them from the Telegram group. Logs: `npx wrangler tail`.
 
 ## Rules
 
@@ -40,4 +82,5 @@ node scripts/check-data.js  # validate data.json and print the tables
 npm run serve               # http://localhost:8080
 ```
 
-`docs/league.js` holds all the logic (parsing, tables, bot commands) and is shared by the page, the scripts and (later) the bot.
+`docs/league.js` holds all the logic (parsing, tables, bot commands) and is shared by the page, the scripts and the bot.
+`node scripts/score-command.js "/tour East beat Eric W 2-0"` applies a command to `data.json` locally.
