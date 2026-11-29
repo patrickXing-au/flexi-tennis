@@ -1,0 +1,41 @@
+{
+  "league": "Flexi Tennis Singles Tour",
+  "leagueZh": "单打联赛",
+  "rules": {
+    "tourWin": 2,
+    "tourLoss": 1,
+    "fast4Win": 1,
+    "fast4Loss": 0
+  },
+  "note": "Baselines are season totals from the standings image of 2026-11-29, excluding Tour #26 and #27 which are listed in matches.",
+  "players": [
+    {"name":"East","baseline":{"played":6,"wins":4,"losses":2,"tourPoints":10,"fast4Points":2}},
+    {"name":"Eric W","baseline":{"played":11,"wins":2,"losses":9,"tourPoints":11,"fast4Points":1}},
+    {"name":"Derek","baseline":{"played":5,"wins":5,"losses":0,"tourPoints":10,"fast4Points":0}},
+    {"name":"Frank","baseline":{"played":4,"wins":3,"losses":1,"tourPoints":7,"fast4Points":2}},
+    {"name":"MiCh.","baseline":{"played":5,"wins":4,"losses":1,"tourPoints":9,"fast4Points":0}},
+    {"name":"David","baseline":{"played":2,"wins":1,"losses":1,"tourPoints":3,"fast4Points":0}},
+    {"name":"John","baseline":{"played":4,"wins":1,"losses":3,"tourPoints":5,"fast4Points":0}},
+    {"name":"王斯","baseline":{"played":2,"wins":2,"losses":0,"tourPoints":4,"fast4Points":0}},
+    {"name":"Flynn","baseline":{"played":4,"wins":2,"losses":2,"tourPoints":2,"fast4Points":2}},
+    {"name":"Cathy","baseline":{"played":5,"wins":1,"losses":4,"tourPoints":6,"fast4Points":0}},
+    {"name":"Eric S","baseline":{"played":2,"wins":2,"losses":0,"tourPoints":0,"fast4Points":2}},
+    {"name":"Benedict","baseline":{"played":2,"wins":2,"losses":0,"tourPoints":0,"fast4Points":2}},
+    {"name":"June","baseline":{"played":2,"wins":0,"losses":2,"tourPoints":2,"fast4Points":0}},
+    {"name":"Jessica","baseline":{"played":2,"wins":0,"losses":2,"tourPoints":2,"fast4Points":0}},
+    {"name":"Kaynee","baseline":{"played":1,"wins":1,"losses":0,"tourPoints":2,"fast4Points":0}},
+    {"name":"Cheng","baseline":{"played":1,"wins":1,"losses":0,"tourPoints":1,"fast4Points":0}},
+    {"name":"Shawn","baseline":{"played":1,"wins":1,"losses":0,"tourPoints":1,"fast4Points":0}},
+    {"name":"Fine茹","baseline":{"played":2,"wins":0,"losses":2,"tourPoints":0,"fast4Points":1}},
+    {"name":"Denis","baseline":{"played":1,"wins":0,"losses":1,"tourPoints":0,"fast4Points":1}},
+    {"name":"Xavier"},
+    {"name":"Yan"},
+    {"name":"Esther"},
+    {"name":"Raelynn"},
+    {"name":"Inna"}
+  ],
+  "matches": [
+    {"id":1,"tourNo":26,"date":"2026-11-29","format":"tour","winner":"East","loser":"Eric W","score":"2-0","by":"import","addedAt":"2026-11-29T08:00:00.000Z"},
+    {"id":2,"tourNo":27,"date":"2026-11-29","format":"tour","winner":"David","loser":"East","score":"2-0","by":"import","addedAt":"2026-11-29T08:00:00.000Z"}
+  ]
+}

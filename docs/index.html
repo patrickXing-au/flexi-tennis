@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flexi Tennis Tour</title>
+  <meta name="description" content="Flexi Tennis Singles Tour — standings, power ranking and results.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d6e84a'/%3E%3Cpath d='M5 7c6 5 6 13 0 18M27 7c-6 5-6 13 0 18' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #eef3f0; --surface: #ffffff; --surface-2: #f5f8f6; --ink: #13241f; --muted: #5d6f68; --line: #dde6e1;
+      --accent: #12574a; --accent-ink: #ffffff; --gold: #b8860b; --gold-soft: #f6ecd2; --win: #187a4f; --loss: #a8452c;
+      --shadow: 0 1px 2px rgba(18, 87, 74, .06), 0 6px 20px rgba(18, 87, 74, .07);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c1714; --surface: #13221e; --surface-2: #182a25; --ink: #e6efeb; --muted: #94a8a0; --line: #23362f;
+        --accent: #5cc3a6; --accent-ink: #06201a; --gold: #e2b54a; --gold-soft: #3a3018; --win: #5fcf97; --loss: #f08a6c;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0c1714; --surface: #13221e; --surface-2: #182a25; --ink: #e6efeb; --muted: #94a8a0; --line: #23362f;
+      --accent: #5cc3a6; --accent-ink: #06201a; --gold: #e2b54a; --gold-soft: #3a3018; --win: #5fcf97; --loss: #f08a6c;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+    header { background: linear-gradient(160deg, #0f4a3f, #12574a 55%, #1d6b5a); color: #fff; padding: 28px 0 22px; }
+    header .wrap { display: flex; align-items: center; gap: 14px; }
+    .seal { flex: none; writing-mode: vertical-rl; background: #b3261e; color: #fff; font-weight: 700; font-size: .85rem; letter-spacing: .15em; padding: 8px 5px; border-radius: 4px; }
+    h1 { margin: 0; font-size: clamp(1.35rem, 5vw, 1.9rem); letter-spacing: .01em; }
+    .updated { margin: 4px 0 0; opacity: .8; font-size: .88rem; }
+    main { padding: 18px 0 40px; }
+    section { margin-top: 22px; }
+    h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-size: 1.2rem; }
+    h2 small { color: var(--muted); font-weight: 500; font-size: .85rem; }
+    .card { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th { text-align: left; font-size: .72rem; font-weight: 700; color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; }
+    .rank { width: 2.6em; font-weight: 800; color: var(--muted); text-align: center; }
+    .medal { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: .82rem; color: #fff; }
+    .m1 { background: #c9a227; } .m2 { background: #9aa5ad; } .m3 { background: #b87333; }
+    tr.top td { background: var(--gold-soft); }
+    .total { font-weight: 800; color: var(--accent); font-size: 1.05rem; }
+    .sub { color: var(--muted); }
+    button.pname { all: unset; cursor: pointer; font-weight: 600; }
+    button.pname:hover, button.pname:focus-visible { text-decoration: underline; }
+    tr.sel td { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .zero { display: none; }
+    .showall { all: unset; cursor: pointer; display: block; text-align: center; padding: 10px; color: var(--accent); font-weight: 600; font-size: .9rem; }
+    .results { list-style: none; margin: 0; padding: 0; }
+    .results li { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 10px; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    .results li:last-child { border-bottom: 0; }
+    .results .day { display: block; grid-template-columns: none; background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 700; padding: 6px 12px; }
+    .tag { font-size: .7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); white-space: nowrap; }
+    .tag.f4 { background: var(--gold); color: #1d1600; }
+    .w { font-weight: 700; text-align: right; }
+    .l { color: var(--muted); }
+    .score { font-weight: 800; font-size: 1.05rem; padding: 2px 10px; border-radius: 8px; background: var(--gold-soft); color: var(--ink); white-space: nowrap; }
+    .filter { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); font-size: .9rem; }
+    .filter.on { display: flex; }
+    .filter button { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; }
+    .rules { margin: 0; padding: 14px 16px 14px 32px; font-size: .9rem; color: var(--muted); }
+    .rules li { margin: 3px 0; }
+    .empty, .error { padding: 18px; text-align: center; color: var(--muted); }
+    .error { color: var(--loss); }
+    footer { color: var(--muted); font-size: .82rem; text-align: center; padding: 0 0 32px; }
+    @media (max-width: 540px) {
+      .hide-sm { display: none; }
+      td, th { padding: 9px 6px; }
+      .results li { gap: 6px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="seal" aria-hidden="true">单打联赛</div>
+      <div>
+        <h1 id="title">Flexi Tennis Singles Tour</h1>
+        <p class="updated" id="updated">Loading…</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="h-standings">
+      <h2 id="h-standings">总积分榜 <small>Overall standings</small></h2>
+      <div class="card" id="standings"><p class="empty">Loading…</p></div>
+    </section>
+
+    <section aria-labelledby="h-power">
+      <h2 id="h-power">实力榜 <small>Power ranking</small></h2>
+      <div class="card" id="power"></div>
+    </section>
+
+    <section aria-labelledby="h-results">
+      <h2 id="h-results">战况 <small>Results</small></h2>
+      <div class="filter" id="filter" role="status"><span id="filter-text"></span><button type="button" id="clear">Show all ✕</button></div>
+      <div class="card" id="results"></div>
+    </section>
+
+    <section aria-labelledby="h-rules">
+      <h2 id="h-rules">积分说明 <small>How points work</small></h2>
+      <div class="card"><ul class="rules" id="rules"></ul></div>
+    </section>
+  </main>
+
+  <footer class="wrap">Results are updated by the league admins.</footer>
+
+  <script type="module">
+    import { standings, powerRanking, activeMatches, checkData, DEFAULT_RULES } from './league.js';
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    const rankCell = (r) => `<td class="rank">${r <= 3 ? `<span class="medal m${r}">${r}</span>` : r}</td>`;
+    const nameBtn = (n) => `<button type="button" class="pname" data-player="${esc(n)}">${esc(n)}</button>`;
+    let data;
+    let selected = null;
+    let showAll = false;
+
+    function renderStandings() {
+      const rows = standings(data);
+      const hasZero = rows.some((r) => !r.played && !r.totalPoints);
+      $('standings').innerHTML = `<table>
+        <thead><tr><th class="rank">#</th><th>球员 Player</th><th class="num hide-sm">常规赛</th><th class="num">胜-负</th>
+          <th class="num hide-sm">Tour</th><th class="num hide-sm">Fast4</th><th class="num">总积分</th></tr></thead>
+        <tbody>${rows.map((r) => `
+          <tr class="${r.rank === 1 ? 'top' : ''} ${!r.played && !r.totalPoints && !showAll ? 'zero' : ''} ${r.name === selected ? 'sel' : ''}">
+            ${rankCell(r.rank)}<td>${nameBtn(r.name)}</td>
+            <td class="num hide-sm sub">${r.played}</td><td class="num">${r.wins}-${r.losses}</td>
+            <td class="num hide-sm sub">${r.tourPoints}</td><td class="num hide-sm sub">${r.fast4Points}</td>
+            <td class="num total">${r.totalPoints}</td>
+          </tr>`).join('')}</tbody></table>
+        ${hasZero ? `<button type="button" class="showall" id="toggle-zero">${showAll ? 'Hide players without results' : `Show all ${rows.length} players`}</button>` : ''}`;
+      $('toggle-zero')?.addEventListener('click', () => { showAll = !showAll; renderStandings(); });
+    }
+
+    function renderPower() {
+      const rows = powerRanking(data);
+      $('power').innerHTML = rows.length ? `<table>
+        <thead><tr><th class="rank">#</th><th>球员 Player</th><th class="num">常规赛胜-负</th><th class="num">实力指数</th></tr></thead>
+        <tbody>${rows.map((r) => `
+          <tr class="${r.name === selected ? 'sel' : ''}">${rankCell(r.rank)}<td>${nameBtn(r.name)}</td>
+            <td class="num">${r.wins}-${r.losses}</td><td class="num total">${r.power.toFixed(1)}</td></tr>`).join('')}
+        </tbody></table>` : '<p class="empty">No Tour matches yet.</p>';
+    }
+
+    function renderResults() {
+      let ms = activeMatches(data).slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      if (selected) ms = ms.filter((m) => m.winner === selected || m.loser === selected);
+      $('filter').classList.toggle('on', !!selected);
+      if (selected) {
+        const w = ms.filter((m) => m.winner === selected).length;
+        $('filter-text').textContent = `${selected}: ${w} won, ${ms.length - w} lost (recorded matches)`;
+      }
+      if (!ms.length) {
+        $('results').innerHTML = `<p class="empty">${selected ? 'No recorded matches for this player yet. (Earlier results are in the season totals.)' : 'No results recorded yet.'}</p>`;
+        return;
+      }
+      let day = null;
+      const items = [];
+      for (const m of ms) {
+        if (m.date !== day) { day = m.date; items.push(`<li class="day">${fmtDay(day)}</li>`); }
+        const tag = m.format === 'tour' ? `<span class="tag">Tour${m.tourNo ? ` #${m.tourNo}` : ''}</span>` : '<span class="tag f4">Fast4</span>';
+        items.push(`<li>${tag}<span class="w">${nameBtn(m.winner)}</span><span class="score">${esc(m.score.replace(/-/g, ':'))}</span><span class="l">${nameBtn(m.loser)}</span></li>`);
+      }
+      $('results').innerHTML = `<ul class="results">${items.join('')}</ul>`;
+    }
+
+    function renderRules() {
+      const r = { ...DEFAULT_RULES, ...data.rules };
+      $('rules').innerHTML = [
+        '常规赛 = Tour 正式比赛（只统计胜-负和场次） · Regular season = Tour matches only',
+        `Tour 积分: 胜 ${r.tourWin} 分, 负 ${r.tourLoss} 分 · Tour points: win ${r.tourWin}, loss ${r.tourLoss}`,
+        `Fast4 积分: 胜 ${r.fast4Win} 分, 负 ${r.fast4Loss} 分 · Fast4 points: win ${r.fast4Win}, loss ${r.fast4Loss}`,
+        '总积分 = Tour 积分 + Fast4 积分 · Total = Tour + Fast4 points',
+        '实力指数 = (常规赛胜场 + 1) ÷ (常规赛场次 + 2) × 100 · Power index',
+      ].map((t) => `<li>${esc(t)}</li>`).join('');
+    }
+
+    function render() { renderStandings(); renderPower(); renderResults(); }
+
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('button.pname');
+      if (!b) return;
+      selected = selected === b.dataset.player ? null : b.dataset.player;
+      render();
+      if (selected) $('h-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('clear').addEventListener('click', () => { selected = null; render(); });
+
+    try {
+      const res = await fetch(`data.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = await res.json();
+      const problems = checkData(data);
+      if (problems.length) console.warn('data.json problems:', problems);
+      $('title').textContent = data.league ?? 'Flexi Tennis Singles Tour';
+      document.title = data.league ?? document.title;
+      const last = activeMatches(data).map((m) => m.date).sort().at(-1);
+      $('updated').textContent = last ? `League season · last result ${fmtDay(last)}` : 'League season';
+      renderRules();
+      render();
+    } catch (e) {
+      $('updated').textContent = '';
+      $('standings').innerHTML = `<p class="error">Couldn't load the results (${esc(e.message)}). Please refresh.</p>`;
+    }
+  </script>
+</body>
+</html>
