@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks commits that would leave docs/data.json invalid. Enable once per clone:
+#   git config core.hooksPath .githooks
+if git diff --cached --name-only | grep -q '^docs/'; then
+  out=$(node scripts/check-data.js 2>&1) || { echo "$out" | head -20; echo "Commit blocked: fix docs/data.json first."; exit 1; }
+fi

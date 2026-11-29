@@ -46,11 +46,11 @@ test('parseResult understands the common ways of writing a result', () => {
   assert.match(parseResult('East beat Eric W 2-0 2026-12-25', { today }).error, /future/);
 });
 
-test('parseCommand: slash, @bot suffix, Chinese keywords, bare result lines', () => {
-  const p = (s) => parseCommand(s, { botUsername: 'FlexiBot' });
+test('parseCommand: slash commands, Chinese keywords, bare result lines', () => {
+  const p = (s) => parseCommand(s);
   assert.deepEqual(p('/tour East beat Eric W 2-0'), { cmd: 'tour', args: 'East beat Eric W 2-0' });
-  assert.deepEqual(p('/tour@FlexiBot East beat Eric W 2-0'), { cmd: 'tour', args: 'East beat Eric W 2-0' });
-  assert.deepEqual(p('@FlexiBot 正式 East赢了Eric W 2:0'), { cmd: 'tour', args: 'East赢了Eric W 2:0' });
+  assert.deepEqual(p('／tour East beat Eric W 2-0'), { cmd: 'tour', args: 'East beat Eric W 2-0' });
+  assert.deepEqual(p('正式 East赢了Eric W 2:0'), { cmd: 'tour', args: 'East赢了Eric W 2:0' });
   assert.deepEqual(p('快四East赢了David 4-2'), { cmd: 'fast4', args: 'East赢了David 4-2' });
   assert.deepEqual(p('/addplayer Zoe'), { cmd: 'addplayer', args: 'Zoe' });
   assert.deepEqual(p('/table'), { cmd: 'table', args: '' });

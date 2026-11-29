@@ -1,5 +1,5 @@
-// League logic shared by the web page, the Telegram Worker, the GitHub Action and the tests.
-// Pure functions over the data.json object. No dependencies, runs in browsers, Node and Workers.
+// League logic shared by the web page, the command-line tool (scripts/score-command.js) and the tests.
+// Pure functions over the data.json object. No dependencies, runs in browsers and Node.
 
 export const TIMEZONE = 'Australia/Sydney';
 export const DEFAULT_RULES = { tourWin: 2, tourLoss: 1, fast4Win: 1, fast4Loss: 0 };
@@ -222,7 +222,7 @@ export function checkData(data) {
   return errs;
 }
 
-// ---------- bot commands ----------
+// ---------- commands ----------
 const COMMANDS = {
   tour: ['tour', '正式', '常规赛'], fast4: ['fast4', 'f4', '快四'], undo: ['undo', '撤销', '撤回'],
   delete: ['delete', 'del', '删除'], addplayer: ['addplayer', 'add', '添加', '加人'],
@@ -234,13 +234,12 @@ const ALIAS = Object.entries(COMMANDS).flatMap(([k, vs]) => vs.map((v) => [v, k]
 const looksLikeResult = (t) => SCORE_AT.test(t) && /[a-z一-鿿]/i.test(t);
 
 /**
- * Work out which command a message is. Returns { cmd, args } or null.
- * Handles "/tour@FlexiBot …", a leading "@FlexiBot", Chinese keywords without a slash or space ("正式East赢了…"),
+ * Work out which command a line is. Returns { cmd, args } or null.
+ * Handles "/tour …", Chinese keywords without a slash or space ("正式East赢了…"),
  * and a bare result line (treated as /tour).
  */
-export function parseCommand(text, { botUsername = '' } = {}) {
+export function parseCommand(text) {
   let t = String(text ?? '').trim();
-  if (botUsername) t = t.replace(new RegExp(`^@${botUsername}\\b`, 'i'), '').trim();
   t = t.replace(/^[/／]\s*/, '/');
   const slash = t.startsWith('/');
   const body = slash ? t.slice(1) : t;
@@ -249,8 +248,7 @@ export function parseCommand(text, { botUsername = '' } = {}) {
     if (head.toLowerCase() !== alias) continue;
     const rest = body.slice(alias.length);
     const cjk = /[一-鿿]/.test(alias);
-    const m = rest.match(/^@\w+/); // "/tour@FlexiBot"
-    const after = m ? rest.slice(m[0].length) : rest;
+    const after = rest;
     if (!cjk && after && !/^\s/.test(after)) continue; // "tourney" is not "tour"
     return { cmd, args: after.trim() };
   }
@@ -259,7 +257,7 @@ export function parseCommand(text, { botUsername = '' } = {}) {
   return null;
 }
 
-export const HELP = `🎾 Flexi Tennis bot (admins)
+export const HELP = `Flexi Tennis commands (run with: npm run cmd -- "<command>")
 /tour East beat Eric W 2-0 – record a Tour match (正式)
 /fast4 Amy beat Bob 4-2 – record a Fast4 match (快四)
    also: "East 2:0 Eric W", "East赢了Eric W 2:0", add "yesterday" or 2026-11-28
@@ -284,12 +282,12 @@ function recentText(data, limit = 8) {
 }
 
 /**
- * Run one bot command against the data. Never mutates the input.
+ * Run one command against the data. Never mutates the input.
  * @returns {{ data: object, changed: boolean, reply: string, summary?: string }}
  * Throws UserError for problems the sender should see.
  */
-export function applyCommand(data, text, { sender = 'admin', now = new Date(), botUsername = '' } = {}) {
-  const parsed = parseCommand(text, { botUsername });
+export function applyCommand(data, text, { sender = 'admin', now = new Date() } = {}) {
+  const parsed = parseCommand(text);
   if (!parsed) return { data, changed: false, reply: HELP };
   const { cmd, args } = parsed;
   const today = localDate(now);

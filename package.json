@@ -2,11 +2,15 @@
   "name": "flexi-tennis",
   "private": true,
   "type": "module",
-  "description": "Flexi Tennis Singles Tour: static league page (GitHub Pages) + Telegram score bot",
-  "engines": { "node": ">=20" },
+  "description": "Flexi Tennis Singles Tour: static league page on GitHub Pages, updated by admins with their own AI agents",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test",
+    "cmd": "node scripts/score-command.js",
     "check": "node scripts/check-data.js",
+    "test": "node --test",
+    "setup": "git config core.hooksPath .githooks",
     "serve": "python3 -m http.server 8080 -d docs"
   }
 }
