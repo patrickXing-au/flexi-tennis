@@ -1,5 +1,10 @@
 {
   "event": "圣诞网球团体赛 2026-12-12 · 桃花岛 (a) vs 绝情谷 (b)",
   "note": "Scores in games, 桃花岛 (a) first. Keys are 'HH:MM Cn' from xmas-2026.html. Update with: npm run xmas -- \"18:00 C2 2-1\"",
-  "scores": {}
+  "scores": {
+    "18:00 C2": {
+      "a": 2,
+      "b": 1
+    }
+  }
 }
