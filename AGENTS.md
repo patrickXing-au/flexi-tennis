@@ -60,7 +60,7 @@ git push
   (Don't try to merge `data.json` by hand.)
 - After pushing, tell the admin what changed (the tool's ✅ lines and the new top of the table) and that the page
   https://patrickxing-au.github.io/flexi-tennis/ updates in about a minute.
-- One-time per clone (optional but recommended): `npm run setup` enables a pre-commit hook that blocks an invalid `data.json`.
+- One-time per clone (optional but recommended): `npm run setup` enables a pre-commit hook that blocks an invalid `data.json` or `xmas-2026.json`.
 
 ## Don't
 
@@ -68,3 +68,24 @@ git push
   admin asks for them, with `npm test` passing.
 - Don't commit secrets, `.env` files, or personal details beyond player names.
 - Don't force-push to `main`.
+
+## Christmas team event (2026-12-12)
+
+The event page is `docs/xmas-2026.html` (schedule) and its scores are in `docs/xmas-2026.json`, shared by everyone
+who opens the page (it refreshes every minute). Change scores only with the tool:
+
+```bash
+npm run xmas -- "18:00 C2 2-1"                 # 桃花岛 (red, listed first) 2 games, 绝情谷 (blue) 1 game
+npm run xmas -- "18:00 C2 2-1" "18:30 C1 3-3"  # several at once
+npm run xmas -- "18:00 C2 clear"               # remove a score
+npm run xmas -- --dry-run "…"                  # preview
+npm run xmas -- list                           # all 28 matches, scores and team totals
+```
+
+- A match is named by round time + court (`18:00 C2`), as on the page. Scores are games, **桃花岛 first**.
+  If the admin names players instead, find the match with `list` and write the score from 桃花岛's side.
+- Admins can tap a match on the page, type the games and copy a ready-made line such as
+  `圣诞赛比分 18:00 C2 2-1（桃花岛在前）` to send to you. That line is already in 桃花岛-first order.
+- If it's unclear which team won (e.g. just "2:1" with no names), ask before saving.
+- Then `npm run check`, `npm test`, `git add docs/xmas-2026.json`, commit with the suggested message, push (same rules
+  as above, including the rejected-push recovery: reset to `origin/main` and re-run the same `npm run xmas` commands).

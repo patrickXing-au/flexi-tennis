@@ -8,6 +8,7 @@
   },
   "scripts": {
     "cmd": "node scripts/score-command.js",
+    "xmas": "node scripts/xmas-score.js",
     "check": "node scripts/check-data.js",
     "test": "node --test",
     "setup": "git config core.hooksPath .githooks",
