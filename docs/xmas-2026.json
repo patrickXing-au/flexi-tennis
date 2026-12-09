@@ -3,8 +3,8 @@
   "note": "Scores in games, 桃花岛 (a) first. Keys are 'HH:MM Cn' from xmas-2026.html. Update with: npm run xmas -- \"18:00 C2 2-1\"",
   "scores": {
     "18:00 C2": {
-      "a": 2,
-      "b": 1
+      "a": 0,
+      "b": 0
     },
     "18:00 C3": {
       "a": 0,
