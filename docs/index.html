@@ -45,7 +45,7 @@
       background-attachment: fixed;
       min-height: 100vh;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
 
     /* ---------- title ---------- */
     .hero { padding: 30px 0 8px; position: relative; overflow: hidden; }
@@ -68,10 +68,6 @@
     /* ---------- panels ---------- */
     main { padding: 18px 0 30px; display: grid; gap: 22px; }
     main > section { min-width: 0; }
-    @media (min-width: 900px) {
-      main { grid-template-columns: 1.15fr 1fr; align-items: start; }
-      main > section:first-of-type { grid-row: 1 / span 3; }
-    }
     h2 {
       display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 12px 18px 10px;
       background: linear-gradient(180deg, #3a2a57, var(--panel)); color: #fff; border: 2px solid var(--panel-edge); border-bottom: 0;
